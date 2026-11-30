@@ -554,3 +554,13 @@ export interface ChatResponse {
   lead_id: string
   answer: string
 }
+
+export interface LeadPipelineResponse {
+  lead: LeadDetail
+  enrichment: LeadEnrichment
+  duplicate_check: DuplicateCheckResult
+  score: LeadScoreResponse
+  conversion: ConversionPredictionResponse
+  recommendations: AssignmentRecommendationResponse
+  next_action: NextActionResponse | null
+}
