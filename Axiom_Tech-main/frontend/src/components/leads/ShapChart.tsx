@@ -37,19 +37,26 @@ export function ShapChart({ items, title }: { items: ShapItem[]; title?: string 
       <div className="h-56 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData} layout="vertical" margin={{ left: 10, right: 20 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-            <XAxis type="number" tick={{ fontSize: 10 }} />
-            <YAxis type="category" dataKey="name" width={140} tick={{ fontSize: 11 }} />
-            <ReferenceLine x={0} stroke="#64748b" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#EAEAE6" />
+            <XAxis type="number" tick={{ fontSize: 10, fill: '#73736E' }} />
+            <YAxis type="category" dataKey="name" width={140} tick={{ fontSize: 11, fill: '#52524E' }} />
+            <ReferenceLine x={0} stroke="#8C8C86" />
             <Tooltip
+              contentStyle={{
+                backgroundColor: '#141413',
+                border: 'none',
+                borderRadius: '12px',
+                color: '#FFFFFF',
+                fontSize: '12px',
+              }}
               formatter={(value: number) => [
                 `${value > 0 ? '+' : ''}${value.toFixed(3)} SHAP impact`,
                 'Contribution',
               ]}
             />
-            <Bar dataKey="impact" radius={[3, 3, 3, 3]}>
+            <Bar dataKey="impact" radius={[4, 4, 4, 4]}>
               {chartData.map((entry, idx) => (
-                <Cell key={idx} fill={entry.impact >= 0 ? '#10b981' : '#ef4444'} />
+                <Cell key={idx} fill={entry.impact >= 0 ? '#10B981' : '#F95738'} />
               ))}
             </Bar>
           </BarChart>
