@@ -4,6 +4,7 @@ from fastapi import APIRouter
 
 from app.api.ai import router as ai_router
 from app.api.analytics import router as analytics_router
+from app.api.audit_logs import router as audit_logs_router
 from app.api.auth import router as auth_router
 from app.api.health import router as health_router
 from app.api.interactions import router as interactions_router
@@ -27,4 +28,5 @@ api_router.include_router(territories_router)
 api_router.include_router(representatives_router)
 api_router.include_router(opportunities_router)
 api_router.include_router(analytics_router)
+api_router.include_router(audit_logs_router)
 api_router.include_router(users_router)
