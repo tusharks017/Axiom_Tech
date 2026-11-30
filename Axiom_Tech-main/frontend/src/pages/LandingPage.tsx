@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { CheckCircleIcon, DnaIcon, SparklesIcon } from '../components/Icons'
+import { DnaIcon, SparklesIcon } from '../components/Icons'
 import { ErrorBanner } from '../components/ui/StateViews'
 import { useAuth } from '../context/AuthContext'
 import { extractApiError } from '../services/apiClient'
@@ -109,22 +109,6 @@ export function LandingPage() {
           </span>
         </Link>
 
-        {/* Center Pill Nav */}
-        <nav className="hidden md:flex items-center gap-1 rounded-full bg-white/90 backdrop-blur border border-[#E8E8E4] px-2 py-1.5 shadow-[0_2px_10px_rgba(20,20,19,0.03)] text-xs font-medium text-[#52524E]">
-          <a href="#pipeline" className="px-3.5 py-1.5 rounded-full hover:text-[#141413] hover:bg-[#F4F4F1]">
-            Pipeline
-          </a>
-          <a href="#explainability" className="px-3.5 py-1.5 rounded-full hover:text-[#141413] hover:bg-[#F4F4F1]">
-            AI &amp; SHAP
-          </a>
-          <a href="#compliance" className="px-3.5 py-1.5 rounded-full hover:text-[#141413] hover:bg-[#F4F4F1]">
-            Compliance
-          </a>
-          <a href="#roles" className="px-3.5 py-1.5 rounded-full hover:text-[#141413] hover:bg-[#F4F4F1]">
-            Roles
-          </a>
-        </nav>
-
         <div className="flex items-center gap-2.5">
           <Link
             to="/login"
@@ -143,22 +127,10 @@ export function LandingPage() {
       </header>
 
       {/* Hero Section */}
-      <section className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-10 text-center">
-        <div
-          className="animate-hero-rise inline-flex items-center gap-2 rounded-full bg-white border border-[#E8E8E4] pl-1.5 pr-3.5 py-1 text-xs shadow-sm mb-6"
-          style={{ animationDelay: '0.2s' }}
-        >
-          <span className="rounded-full bg-[#F95738] text-white font-semibold px-2 py-0.5 text-[10px]">
-            New
-          </span>
-          <span className="text-[#52524E] font-medium">
-            Meet PharmaLead AI — qualify &amp; route life-sciences leads →
-          </span>
-        </div>
-
+      <section className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-12 text-center">
         <h1
           className="animate-hero-rise text-4xl sm:text-6xl font-semibold tracking-tight text-[#141413] leading-[1.08]"
-          style={{ animationDelay: '0.32s' }}
+          style={{ animationDelay: '0.25s' }}
         >
           The calm, AI-powered home
           <br />
@@ -167,7 +139,7 @@ export function LandingPage() {
 
         <p
           className="animate-hero-rise mt-5 text-sm sm:text-base text-[#666661] max-w-2xl mx-auto leading-relaxed"
-          style={{ animationDelay: '0.44s' }}
+          style={{ animationDelay: '0.38s' }}
         >
           Capture life-sciences leads, score them with XGBoost &amp; SHAP explainability,
           predict conversion, route to the best-matched representative, and draft compliant
@@ -177,7 +149,7 @@ export function LandingPage() {
         {/* Dual CTAs */}
         <div
           className="animate-hero-rise mt-7 flex flex-wrap items-center justify-center gap-3"
-          style={{ animationDelay: '0.56s' }}
+          style={{ animationDelay: '0.5s' }}
         >
           <button
             type="button"
@@ -189,32 +161,14 @@ export function LandingPage() {
               →
             </span>
           </button>
-          <a
-            href="#pipeline"
+          <button
+            type="button"
+            onClick={scrollToLogin}
             className="inline-flex items-center gap-2 rounded-full bg-white border border-[#E8E8E4] hover:bg-[#F4F4F1] text-[#141413] text-xs sm:text-sm font-semibold px-5 py-2.5 shadow-sm"
           >
             <SparklesIcon className="w-4 h-4 text-[#F95738]" />
             <span>Explore AI Pipeline</span>
-          </a>
-        </div>
-
-        {/* Trust Strip */}
-        <div
-          className="animate-hero-rise mt-6 flex flex-wrap items-center justify-center gap-5 text-xs text-[#666661]"
-          style={{ animationDelay: '0.68s' }}
-        >
-          <span className="inline-flex items-center gap-1.5">
-            <CheckCircleIcon className="w-4 h-4 text-emerald-600" />
-            JWT + RBAC secured
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <CheckCircleIcon className="w-4 h-4 text-emerald-600" />
-            SHAP explainability
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <CheckCircleIcon className="w-4 h-4 text-emerald-600" />
-            Consent &amp; audit logged
-          </span>
+          </button>
         </div>
       </section>
 
@@ -398,48 +352,6 @@ export function LandingPage() {
               )}
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Pipeline & Architecture Highlights */}
-      <section
-        id="pipeline"
-        className="max-w-6xl mx-auto px-4 sm:px-6 pb-16 grid grid-cols-1 md:grid-cols-3 gap-5"
-      >
-        <div
-          id="explainability"
-          className="rounded-2xl bg-white border border-[#E8E8E4] p-6 space-y-2 shadow-[0_1px_2px_rgba(20,20,19,0.03)]"
-        >
-          <div className="text-xs font-semibold text-[#F95738]">01 • XGBOOST + SHAP</div>
-          <h3 className="text-base font-semibold text-[#141413]">Explainable Lead Scoring</h3>
-          <p className="text-xs text-[#666661] leading-relaxed">
-            Every lead receives a 0–100 qualification score, conversion probability, risk level,
-            and visual SHAP feature drivers so commercial teams understand the “why” in seconds.
-          </p>
-        </div>
-
-        <div
-          id="compliance"
-          className="rounded-2xl bg-white border border-[#E8E8E4] p-6 space-y-2 shadow-[0_1px_2px_rgba(20,20,19,0.03)]"
-        >
-          <div className="text-xs font-semibold text-[#F95738]">02 • GUARDRAILS &amp; AUDIT</div>
-          <h3 className="text-base font-semibold text-[#141413]">Pharma Compliance First</h3>
-          <p className="text-xs text-[#666661] leading-relaxed">
-            Enforces marketing consent before AI follow-up generation, strips PII from LLM prompts,
-            and records immutable audit logs for logins, lead updates, and AI actions.
-          </p>
-        </div>
-
-        <div
-          id="roles"
-          className="rounded-2xl bg-white border border-[#E8E8E4] p-6 space-y-2 shadow-[0_1px_2px_rgba(20,20,19,0.03)]"
-        >
-          <div className="text-xs font-semibold text-[#F95738]">03 • ROLE-BASED CRM</div>
-          <h3 className="text-base font-semibold text-[#141413]">Admin, Manager &amp; Rep Views</h3>
-          <p className="text-xs text-[#666661] leading-relaxed">
-            Dedicated dashboards, 7-dimension representative routing, Kanban opportunity boards,
-            and a lead-scoped AI Sales Copilot tailored to each role.
-          </p>
         </div>
       </section>
     </div>
