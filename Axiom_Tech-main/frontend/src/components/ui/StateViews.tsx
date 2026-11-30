@@ -114,7 +114,7 @@ export function ScoreGauge({
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={value !== null && value !== undefined ? strokeDashoffset : circumference}
-            className={`${colorClass} transition-all duration-500`}
+            className={`${colorClass} transition-all duration-700 ease-out`}
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">

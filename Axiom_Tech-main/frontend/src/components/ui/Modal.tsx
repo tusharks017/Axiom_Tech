@@ -27,9 +27,9 @@ export function Modal({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
       <div
-        className={`bg-white rounded-2xl shadow-2xl border border-slate-200 w-full ${maxWidth} max-h-[90vh] flex flex-col overflow-hidden`}
+        className={`animate-modal-in bg-white rounded-2xl shadow-2xl border border-[#E8E8E4] w-full ${maxWidth} max-h-[90vh] flex flex-col overflow-hidden`}
         role="dialog"
         aria-modal="true"
       >
