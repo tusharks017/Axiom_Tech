@@ -4,13 +4,21 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.security import require_roles
+from app.models.enums import UserRole
+from app.models.user import User
 from app.schemas.assignment import RepresentativeWorkload
 from app.schemas.common import ErrorResponse, PaginatedResponse, SortOrder
-from app.schemas.representative import RepresentativeDetail, RepresentativeSortBy
+from app.schemas.representative import (
+    RepresentativeCreate,
+    RepresentativeDetail,
+    RepresentativeSortBy,
+    RepresentativeUpdate,
+)
 from app.services import assignment as assignment_service
 from app.services import representative_service
 
@@ -72,3 +80,33 @@ def get_representative_workload(
     db: Session = Depends(get_db),
 ) -> RepresentativeWorkload:
     return assignment_service.get_representative_workload(db, representative_id)
+
+
+@router.post(
+    "",
+    response_model=RepresentativeDetail,
+    status_code=status.HTTP_201_CREATED,
+    responses={401: {"model": ErrorResponse}, 403: {"model": ErrorResponse}, 409: {"model": ErrorResponse}},
+    summary="Create a representative profile (Manager/Admin only)",
+)
+def create_representative(
+    payload: RepresentativeCreate,
+    db: Session = Depends(get_db),
+    _manager: User = Depends(require_roles(UserRole.MANAGER, UserRole.ADMIN)),
+) -> RepresentativeDetail:
+    return representative_service.create_representative(db, payload)
+
+
+@router.patch(
+    "/{representative_id}",
+    response_model=RepresentativeDetail,
+    responses={401: {"model": ErrorResponse}, 403: {"model": ErrorResponse}, 404: {"model": ErrorResponse}},
+    summary="Update representative availability, capacity, or territory (Manager/Admin only)",
+)
+def patch_representative(
+    representative_id: uuid.UUID,
+    payload: RepresentativeUpdate,
+    db: Session = Depends(get_db),
+    _manager: User = Depends(require_roles(UserRole.MANAGER, UserRole.ADMIN)),
+) -> RepresentativeDetail:
+    return representative_service.update_representative(db, representative_id, payload)

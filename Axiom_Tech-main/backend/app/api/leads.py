@@ -9,9 +9,11 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.security import get_optional_current_user
+from app.models.assignment import Assignment
 from app.models.enums import LeadPriority, LeadSource, LeadStatus, UserRole
 from app.models.user import User
 from app.schemas.assignment import (
+    AssignmentRead,
     AssignmentRecommendationResponse,
     AssignmentRequest,
     AssignmentResult,
@@ -205,6 +207,26 @@ def assign_lead(
         assigned_by=current_user,
         can_override_unavailable=is_manager,
     )
+
+
+@router.get(
+    "/{lead_id}/assignments",
+    response_model=list[AssignmentRead],
+    responses={404: {"model": ErrorResponse}},
+    summary="List assignment history for a lead",
+)
+def list_lead_assignments(
+    lead_id: uuid.UUID,
+    db: Session = Depends(get_db),
+) -> list[AssignmentRead]:
+    lead_service.get_lead(db, lead_id)
+    rows = (
+        db.query(Assignment)
+        .filter(Assignment.lead_id == lead_id)
+        .order_by(Assignment.created_at.desc())
+        .all()
+    )
+    return [AssignmentRead.model_validate(r) for r in rows]
 
 
 @router.put(

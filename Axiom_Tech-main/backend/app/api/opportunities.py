@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.models.enums import OpportunityStage
-from app.schemas.common import ErrorResponse, PaginatedResponse, SortOrder
+from app.schemas.common import ErrorResponse, MessageResponse, PaginatedResponse, SortOrder
 from app.schemas.opportunity import (
     OpportunityCreate,
     OpportunityDetail,
@@ -109,3 +109,17 @@ def patch_opportunity(
     db: Session = Depends(get_db),
 ) -> OpportunityDetail:
     return opportunity_service.update_opportunity(db, opportunity_id, payload)
+
+
+@router.delete(
+    "/{opportunity_id}",
+    response_model=MessageResponse,
+    responses={404: {"model": ErrorResponse}},
+    summary="Delete an opportunity",
+)
+def delete_opportunity(
+    opportunity_id: uuid.UUID,
+    db: Session = Depends(get_db),
+) -> MessageResponse:
+    res = opportunity_service.delete_opportunity(db, opportunity_id)
+    return MessageResponse(message=res["message"])
