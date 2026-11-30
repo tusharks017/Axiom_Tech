@@ -8,6 +8,9 @@ import uuid
 from pydantic import BaseModel, Field
 
 from app.models.enums import OrganizationType, PurchaseIntent
+from app.schemas.assignment import AssignmentRecommendationResponse
+from app.schemas.genai import NextActionResponse
+from app.schemas.lead import LeadDetail
 
 
 class BusinessPotential(str, enum.Enum):
@@ -81,3 +84,15 @@ class ConversionPredictionResponse(BaseModel):
     risk_level: RiskLevel
     top_factors: list[ConversionFactor] = Field(default_factory=list)
     model_name: str
+
+
+class LeadPipelineResponse(BaseModel):
+    """Unified output of the end-to-end Lead Intelligence Pipeline."""
+
+    lead: LeadDetail
+    enrichment: LeadEnrichment
+    duplicate_check: DuplicateCheckResult
+    score: LeadScoreResponse
+    conversion: ConversionPredictionResponse
+    recommendations: AssignmentRecommendationResponse
+    next_action: NextActionResponse | None = None
