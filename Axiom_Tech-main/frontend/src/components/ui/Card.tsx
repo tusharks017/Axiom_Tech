@@ -7,6 +7,7 @@ interface CardProps {
   children: React.ReactNode
   className?: string
   bodyClassName?: string
+  variant?: 'default' | 'ai'
 }
 
 export function Card({
@@ -16,20 +17,26 @@ export function Card({
   children,
   className = '',
   bodyClassName = 'p-5',
+  variant = 'default',
 }: CardProps) {
+  const surfaceClass =
+    variant === 'ai'
+      ? 'bg-gradient-to-br from-[#FFF4F0] via-[#FFF8F5] to-white border-[#FBD9CD]'
+      : 'bg-white border-[#E8E8E4]'
+
   return (
     <div
-      className={`bg-white rounded-xl border border-slate-200/80 shadow-sm ${className}`}
+      className={`animate-card-enter rounded-2xl border shadow-[0_1px_2px_rgba(20,20,19,0.03)] transition-all duration-200 ease-out hover:shadow-[0_6px_20px_rgba(20,20,19,0.06)] ${surfaceClass} ${className}`}
     >
       {(title || subtitle || action) && (
-        <div className="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div className="px-5 py-4 border-b border-[#F0F0EC] flex flex-wrap items-center justify-between gap-3">
           <div>
             {title && (
-              <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+              <h3 className="text-sm font-semibold text-[#141413] flex items-center gap-2 tracking-tight">
                 {title}
               </h3>
             )}
-            {subtitle && <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>}
+            {subtitle && <p className="text-xs text-[#73736E] mt-0.5">{subtitle}</p>}
           </div>
           {action && <div className="flex items-center gap-2">{action}</div>}
         </div>
