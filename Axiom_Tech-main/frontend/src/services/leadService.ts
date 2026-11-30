@@ -13,6 +13,7 @@ import type {
   LeadEnrichment,
   LeadInteractionCreate,
   LeadInteractionRead,
+  LeadPipelineResponse,
   LeadPriority,
   LeadScoreResponse,
   LeadSource,
@@ -56,8 +57,15 @@ export const leadService = {
     return data
   },
 
-  async createLead(payload: LeadCreate): Promise<LeadDetail> {
-    const { data } = await apiClient.post<LeadDetail>('/leads', payload)
+  async createLead(payload: LeadCreate, runPipeline = true): Promise<LeadDetail> {
+    const { data } = await apiClient.post<LeadDetail>('/leads', payload, {
+      params: { run_pipeline: runPipeline },
+    })
+    return data
+  },
+
+  async runPipeline(leadId: string): Promise<LeadPipelineResponse> {
+    const { data } = await apiClient.post<LeadPipelineResponse>(`/leads/${leadId}/pipeline`)
     return data
   },
 
