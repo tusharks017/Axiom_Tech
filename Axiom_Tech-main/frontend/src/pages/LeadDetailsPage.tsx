@@ -135,33 +135,19 @@ export function LeadDetailsPage() {
     if (!id) return
     setAiLoading(true)
     setActionMessage(null)
+    setError(null)
     try {
-      const [scoreRes, convRes, dupRes, recRes, enrichRes] = await Promise.allSettled([
-        leadService.scoreLead(id),
-        leadService.predictConversion(id),
-        leadService.checkDuplicate(id),
-        leadService.recommendRepresentatives(id, 5),
-        leadService.enrichLead(id),
-      ])
-
-      if (scoreRes.status === 'fulfilled') setScoreData(scoreRes.value)
-      if (convRes.status === 'fulfilled') setConversionData(convRes.value)
-      if (dupRes.status === 'fulfilled') setDuplicateResult(dupRes.value)
-      if (recRes.status === 'fulfilled') setRecommendations(recRes.value.recommendations)
-      if (enrichRes.status === 'fulfilled') setEnrichment(enrichRes.value)
-
-      // Fetch Next Best Action (auth-protected)
-      try {
-        const nba = await aiService.getNextAction(id)
-        setNextAction(nba)
-      } catch {
-        // Non-fatal if AI copilot is unavailable
-      }
-
-      // Refresh lead so persisted scores reflect in header
-      const updated = await leadService.getLead(id)
-      setLead(updated)
-      setActionMessage('AI Scoring, Conversion Prediction, SHAP, and Rep Matching refreshed.')
+      const res = await leadService.runPipeline(id)
+      setLead(res.lead)
+      setEnrichment(res.enrichment)
+      setDuplicateResult(res.duplicate_check)
+      setScoreData(res.score)
+      setConversionData(res.conversion)
+      setRecommendations(res.recommendations.recommendations)
+      if (res.next_action) setNextAction(res.next_action)
+      setActionMessage(
+        'Full AI Pipeline executed: Enrichment, Duplicate Check, SHAP Score, Conversion, Rep Match & Next Best Action persisted.'
+      )
     } catch (err) {
       setError(extractApiError(err).message)
     } finally {
@@ -484,6 +470,14 @@ export function LeadDetailsPage() {
               )}
               <div className="text-[11px] text-slate-500">
                 Source: {formatLabel(lead.source)} • Updated {formatDate(lead.updated_at)}
+              </div>
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                <Badge variant={lead.consent_marketing ? 'emerald' : 'rose'}>
+                  {lead.consent_marketing ? 'Marketing Consent: Yes' : 'Marketing Consent: No'}
+                </Badge>
+                <Badge variant={lead.consent_data_processing ? 'emerald' : 'amber'}>
+                  {lead.consent_data_processing ? 'Data Consent: Yes' : 'Data Consent: No'}
+                </Badge>
               </div>
             </div>
           </div>

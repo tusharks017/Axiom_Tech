@@ -80,6 +80,8 @@ export function LeadListPage() {
     source: 'website',
     priority: 'medium',
     estimated_value: 75000,
+    consent_marketing: true,
+    consent_data_processing: true,
     notes: '',
   })
 
@@ -503,6 +505,31 @@ export function LeadListPage() {
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
               className="w-full rounded-lg border border-slate-300 px-3 py-2"
             />
+          </div>
+
+          <div className="flex flex-wrap gap-4 pt-1">
+            <label className="inline-flex items-center gap-2 text-slate-700 font-medium">
+              <input
+                type="checkbox"
+                checked={Boolean(form.consent_data_processing)}
+                onChange={(e) =>
+                  setForm({ ...form, consent_data_processing: e.target.checked })
+                }
+                className="rounded border-slate-300"
+              />
+              Data Processing Consent
+            </label>
+            <label className="inline-flex items-center gap-2 text-slate-700 font-medium">
+              <input
+                type="checkbox"
+                checked={Boolean(form.consent_marketing)}
+                onChange={(e) =>
+                  setForm({ ...form, consent_marketing: e.target.checked })
+                }
+                className="rounded border-slate-300"
+              />
+              Promotional / Marketing Consent
+            </label>
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
