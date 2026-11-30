@@ -7,13 +7,19 @@ import uuid
 from sqlalchemy import String, cast, or_
 from sqlalchemy.orm import Session, joinedload
 
-from app.core.exceptions import NotFoundError
+from app.core.exceptions import ConflictError, NotFoundError
 from app.models.representative import Representative
+from app.models.territory import Territory
 from app.models.user import User
 from app.schemas.common import PaginatedResponse, SortOrder
-from app.schemas.representative import RepresentativeDetail, RepresentativeSortBy
+from app.schemas.representative import (
+    RepresentativeCreate,
+    RepresentativeDetail,
+    RepresentativeSortBy,
+    RepresentativeUpdate,
+)
 from app.schemas.territory import TerritoryRead
-from app.services.common import paginate_and_sort
+from app.services.common import get_or_404, paginate_and_sort
 
 _REP_SORT_COLUMNS = {
     RepresentativeSortBy.CREATED_AT: Representative.created_at,
@@ -118,4 +124,43 @@ def get_representative(
     )
     if rep is None:
         raise NotFoundError("Representative", representative_id)
+    return _to_rep_detail(rep)
+
+
+def create_representative(
+    db: Session,
+    payload: RepresentativeCreate,
+) -> RepresentativeDetail:
+    """Create a representative profile for an existing user."""
+    get_or_404(db, User, payload.user_id, "User")
+    existing = (
+        db.query(Representative)
+        .filter(Representative.user_id == payload.user_id)
+        .first()
+    )
+    if existing is not None:
+        raise ConflictError("A representative profile already exists for this user.")
+    if payload.territory_id is not None:
+        get_or_404(db, Territory, payload.territory_id, "Territory")
+
+    rep = Representative(**payload.model_dump())
+    db.add(rep)
+    db.commit()
+    return get_representative(db, rep.id)
+
+
+def update_representative(
+    db: Session,
+    representative_id: uuid.UUID,
+    payload: RepresentativeUpdate,
+) -> RepresentativeDetail:
+    """Update representative availability, capacity, territory, or expertise."""
+    rep = get_or_404(db, Representative, representative_id, "Representative")
+    updates = payload.model_dump(exclude_unset=True)
+    if updates.get("territory_id") is not None:
+        get_or_404(db, Territory, updates["territory_id"], "Territory")
+    for field, value in updates.items():
+        setattr(rep, field, value)
+    db.commit()
+    return get_representative(db, rep.id)
     return _to_rep_detail(rep)

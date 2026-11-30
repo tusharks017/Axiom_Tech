@@ -219,3 +219,19 @@ def list_opportunities(
 def get_opportunity(db: Session, opportunity_id: uuid.UUID) -> OpportunityDetail:
     """Retrieve a single opportunity with lead and representative context."""
     return _to_opportunity_detail(_load_opportunity_or_404(db, opportunity_id))
+
+
+def delete_opportunity(db: Session, opportunity_id: uuid.UUID) -> dict[str, str]:
+    """Delete an opportunity and record an audit entry."""
+    opp = get_or_404(db, Opportunity, opportunity_id, "Opportunity")
+    title = opp.title
+    db.delete(opp)
+    record_audit_log(
+        db,
+        action="opportunity.deleted",
+        entity_type="opportunity",
+        entity_id=opportunity_id,
+        old_values={"title": title},
+    )
+    db.commit()
+    return {"message": f"Opportunity '{title}' deleted."}
