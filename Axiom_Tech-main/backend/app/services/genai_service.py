@@ -16,6 +16,7 @@ if str(_REPO_ROOT) not in sys.path:
 from genai.assistant import generate_structured  # noqa: E402
 from genai.tools import choose_next_action, get_lead_context  # noqa: E402
 from app.core.exceptions import ConflictError  # noqa: E402
+from app.services.common import record_audit_log  # noqa: E402
 from app.schemas.genai import (  # noqa: E402
     ChatResponse,
     FollowUpEmailResponse,
@@ -78,6 +79,14 @@ def recommend_next_action(db: Session, lead_id: uuid.UUID) -> NextActionResponse
             ReasoningOutput,
         )
         reasoning = rationale.reasoning
+    record_audit_log(
+        db,
+        action="ai.recommendation_generated",
+        entity_type="lead",
+        entity_id=lead_id,
+        new_values={"action": decision["action"], "channel": decision["channel"]},
+    )
+    db.commit()
     return NextActionResponse(
         lead_id=lead_id,
         action=decision["action"],
@@ -112,6 +121,14 @@ def draft_follow_up(
         {"lead": email_context, "user_context": additional_context},
         EmailOutput,
     )
+    record_audit_log(
+        db,
+        action="ai.followup_generated",
+        entity_type="lead",
+        entity_id=lead_id,
+        new_values={"subject": draft.subject},
+    )
+    db.commit()
     return FollowUpEmailResponse(
         lead_id=lead_id,
         subject=draft.subject,

@@ -261,6 +261,15 @@ def update_lead(db: Session, lead_id: uuid.UUID, payload: LeadUpdate) -> LeadDet
         old_values=old_values or None,
         new_values=new_values or None,
     )
+    if "status" in updates and old_values.get("status") != new_values.get("status"):
+        record_audit_log(
+            db,
+            action="lead.status_changed",
+            entity_type="lead",
+            entity_id=lead.id,
+            old_values={"status": old_values.get("status")},
+            new_values={"status": new_values.get("status")},
+        )
 
     db.commit()
     loaded = _load_lead_detail_or_404(db, lead.id)
