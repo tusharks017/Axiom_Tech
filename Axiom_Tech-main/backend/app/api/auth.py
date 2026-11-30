@@ -19,6 +19,7 @@ from app.models.user import User
 from app.schemas.auth import LoginRequest, RegisterRequest, TokenResponse
 from app.schemas.common import ErrorResponse
 from app.schemas.user import UserRead
+from app.services.common import record_audit_log
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -36,11 +37,30 @@ def login(
     normalized_email = payload.email.strip().lower()
     user = db.query(User).filter(User.email == normalized_email).first()
     if user is None or not user.is_active or not verify_password(payload.password, user.hashed_password):
+        record_audit_log(
+            db,
+            action="auth.login_failed",
+            entity_type="user",
+            entity_id=user.id if user else None,
+            user_id=user.id if user else None,
+            new_values={"email": normalized_email},
+        )
+        db.commit()
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password.",
             headers={"WWW-Authenticate": "Bearer"},
         )
+
+    record_audit_log(
+        db,
+        action="auth.login_success",
+        entity_type="user",
+        entity_id=user.id,
+        user_id=user.id,
+        new_values={"email": user.email, "role": user.role.value},
+    )
+    db.commit()
 
     token = create_access_token(user.id)
     return TokenResponse(
@@ -74,6 +94,15 @@ def register(
         is_active=True,
     )
     db.add(user)
+    db.flush()
+    record_audit_log(
+        db,
+        action="auth.register",
+        entity_type="user",
+        entity_id=user.id,
+        user_id=user.id,
+        new_values={"email": user.email, "role": user.role.value},
+    )
     db.commit()
     db.refresh(user)
 

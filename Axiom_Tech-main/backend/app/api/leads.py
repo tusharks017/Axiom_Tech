@@ -11,6 +11,7 @@ from app.core.database import get_db
 from app.core.security import get_optional_current_user
 from app.models.assignment import Assignment
 from app.models.enums import LeadPriority, LeadSource, LeadStatus, UserRole
+from app.models.representative import Representative
 from app.models.user import User
 from app.schemas.assignment import (
     AssignmentRead,
@@ -24,12 +25,14 @@ from app.schemas.lead_intelligence import (
     ConversionPredictionResponse,
     DuplicateCheckResult,
     LeadEnrichment,
+    LeadPipelineResponse,
     LeadScoreResponse,
 )
 from app.services import (
     assignment as assignment_service,
     lead_conversion_service,
     lead_intelligence_service,
+    lead_pipeline_service,
     lead_scoring_service,
     lead_service,
 )
@@ -37,18 +40,58 @@ from app.services import (
 router = APIRouter(prefix="/leads", tags=["leads"])
 
 
+def _get_rep_id_for_user(db: Session, user: User) -> uuid.UUID | None:
+    rep = db.query(Representative).filter(Representative.user_id == user.id).first()
+    return rep.id if rep else None
+
+
+def _enforce_lead_access(db: Session, lead_id: uuid.UUID, current_user: User | None) -> LeadDetail:
+    lead = lead_service.get_lead(db, lead_id)
+    if current_user is not None and current_user.role == UserRole.REPRESENTATIVE:
+        rep_id = _get_rep_id_for_user(db, current_user)
+        if rep_id is None or lead.assigned_representative_id != rep_id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Representatives may only access leads assigned to them.",
+            )
+    return lead
+
+
 @router.post(
     "",
     response_model=LeadDetail,
     status_code=status.HTTP_201_CREATED,
     responses={404: {"model": ErrorResponse}, 422: {"model": ErrorResponse}},
-    summary="Capture a new lead",
+    summary="Capture a new lead (optionally running the full AI pipeline)",
 )
 def create_lead(
     payload: LeadCreate,
+    run_pipeline: bool = Query(default=False, description="Execute full AI pipeline immediately"),
     db: Session = Depends(get_db),
+    current_user: User | None = Depends(get_optional_current_user),
 ) -> LeadDetail:
-    return lead_service.create_lead(db, payload)
+    created = lead_service.create_lead(db, payload)
+    if run_pipeline:
+        result = lead_pipeline_service.run_lead_pipeline(
+            db, created.id, current_user=current_user
+        )
+        return result.lead
+    return created
+
+
+@router.post(
+    "/{lead_id}/pipeline",
+    response_model=LeadPipelineResponse,
+    responses={403: {"model": ErrorResponse}, 404: {"model": ErrorResponse}},
+    summary="Run the full AI enrichment, duplicate check, scoring, conversion, rep match, and next-action pipeline",
+)
+def run_lead_pipeline(
+    lead_id: uuid.UUID,
+    db: Session = Depends(get_db),
+    current_user: User | None = Depends(get_optional_current_user),
+) -> LeadPipelineResponse:
+    _enforce_lead_access(db, lead_id, current_user)
+    return lead_pipeline_service.run_lead_pipeline(db, lead_id, current_user=current_user)
 
 
 @router.get(
@@ -70,7 +113,17 @@ def list_leads(
     sort_by: LeadSortBy = Query(default=LeadSortBy.CREATED_AT),
     sort_order: SortOrder = Query(default=SortOrder.DESC),
     db: Session = Depends(get_db),
+    current_user: User | None = Depends(get_optional_current_user),
 ) -> PaginatedResponse[LeadBrief]:
+    effective_rep_id = assigned_representative_id
+    if current_user is not None and current_user.role == UserRole.REPRESENTATIVE:
+        rep_id = _get_rep_id_for_user(db, current_user)
+        if rep_id is None:
+            return PaginatedResponse[LeadBrief](
+                items=[], total=0, page=page, page_size=page_size, total_pages=0
+            )
+        effective_rep_id = rep_id
+
     return lead_service.list_leads(
         db,
         page=page,
@@ -81,7 +134,7 @@ def list_leads(
         therapeutic_area=therapeutic_area,
         country=country,
         organization_id=organization_id,
-        assigned_representative_id=assigned_representative_id,
+        assigned_representative_id=effective_rep_id,
         search=search,
         sort_by=sort_by,
         sort_order=sort_order,
@@ -91,14 +144,15 @@ def list_leads(
 @router.get(
     "/{lead_id}",
     response_model=LeadDetail,
-    responses={404: {"model": ErrorResponse}},
+    responses={403: {"model": ErrorResponse}, 404: {"model": ErrorResponse}},
     summary="Get full details of a lead",
 )
 def get_lead(
     lead_id: uuid.UUID,
     db: Session = Depends(get_db),
+    current_user: User | None = Depends(get_optional_current_user),
 ) -> LeadDetail:
-    return lead_service.get_lead(db, lead_id)
+    return _enforce_lead_access(db, lead_id, current_user)
 
 
 @router.post(
@@ -232,25 +286,33 @@ def list_lead_assignments(
 @router.put(
     "/{lead_id}",
     response_model=LeadDetail,
-    responses={404: {"model": ErrorResponse}, 422: {"model": ErrorResponse}},
+    responses={403: {"model": ErrorResponse}, 404: {"model": ErrorResponse}, 422: {"model": ErrorResponse}},
     summary="Update a lead",
 )
 def update_lead(
     lead_id: uuid.UUID,
     payload: LeadUpdate,
     db: Session = Depends(get_db),
+    current_user: User | None = Depends(get_optional_current_user),
 ) -> LeadDetail:
+    _enforce_lead_access(db, lead_id, current_user)
     return lead_service.update_lead(db, lead_id, payload)
 
 
 @router.delete(
     "/{lead_id}",
     response_model=MessageResponse,
-    responses={404: {"model": ErrorResponse}},
+    responses={403: {"model": ErrorResponse}, 404: {"model": ErrorResponse}},
     summary="Delete a lead",
 )
 def delete_lead(
     lead_id: uuid.UUID,
     db: Session = Depends(get_db),
+    current_user: User | None = Depends(get_optional_current_user),
 ) -> MessageResponse:
+    if current_user is not None and current_user.role == UserRole.REPRESENTATIVE:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only managers or admins may delete leads.",
+        )
     return lead_service.delete_lead(db, lead_id)
