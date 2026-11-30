@@ -4,6 +4,7 @@ import { LoadingSpinner } from './components/ui/StateViews'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { AnalyticsPage } from './pages/AnalyticsPage'
 import { CopilotPage } from './pages/CopilotPage'
+import { LandingPage } from './pages/LandingPage'
 import { LeadDetailsPage } from './pages/LeadDetailsPage'
 import { LeadListPage } from './pages/LeadListPage'
 import { LoginPage } from './pages/LoginPage'
@@ -50,13 +51,13 @@ function RoleHomeRedirect() {
   const { isAuthenticated, isLoading, user } = useAuth()
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center bg-[#F7F7F5]">
         <LoadingSpinner label="Loading PharmaLead AI…" />
       </div>
     )
   }
   if (!isAuthenticated || !user) {
-    return <Navigate to="/login" replace />
+    return <LandingPage />
   }
   return (
     <Navigate
