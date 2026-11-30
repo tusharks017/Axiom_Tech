@@ -115,12 +115,13 @@ export function CopilotPage() {
           <div className="lg:col-span-2">
             {selectedLead ? (
               <Card
+                variant="ai"
                 title={`Copilot: ${selectedLead.first_name} ${selectedLead.last_name}`}
                 subtitle={`${selectedLead.organization_name ?? selectedLead.email}`}
                 action={
                   <Link
                     to={`/leads/${selectedLead.id}`}
-                    className="text-xs font-semibold text-pharma-600 hover:underline"
+                    className="text-xs font-semibold text-[#F95738] hover:underline"
                   >
                     Open Full Lead Details →
                   </Link>

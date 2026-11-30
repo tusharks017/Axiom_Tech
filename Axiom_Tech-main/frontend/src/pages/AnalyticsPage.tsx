@@ -110,11 +110,19 @@ export function AnalyticsPage() {
                       count: d.count,
                     }))}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                    <XAxis dataKey="area" tick={{ fontSize: 10 }} />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                    <Tooltip />
-                    <Bar dataKey="count" name="Leads" fill="#14b8a6" radius={[4, 4, 0, 0]} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#EAEAE6" />
+                    <XAxis dataKey="area" tick={{ fontSize: 10, fill: '#73736E' }} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#73736E' }} />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: '#141413',
+                        border: 'none',
+                        borderRadius: '12px',
+                        color: '#FFFFFF',
+                        fontSize: '12px',
+                      }}
+                    />
+                    <Bar dataKey="count" name="Leads" fill="#F95738" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

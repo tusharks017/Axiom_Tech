@@ -166,7 +166,7 @@ export function LeadListPage() {
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-pharma-600 hover:bg-pharma-700 px-3.5 py-2 text-xs font-semibold text-white shadow-sm"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#141413] hover:bg-[#2A2A28] px-4 py-2 text-xs font-semibold text-white shadow-sm transition"
         >
           <PlusIcon className="w-4 h-4" />
           New Lead
@@ -334,7 +334,7 @@ export function LeadListPage() {
                         <td className="py-3.5 px-4 text-right">
                           <Link
                             to={`/leads/${lead.id}`}
-                            className="inline-flex items-center rounded-lg bg-pharma-50 hover:bg-pharma-100 text-pharma-700 px-2.5 py-1.5 text-xs font-semibold transition"
+                            className="inline-flex items-center rounded-full bg-[#FFF4F0] hover:bg-[#FFE4DB] text-[#F95738] px-3 py-1.5 text-xs font-semibold transition"
                           >
                             Inspect AI →
                           </Link>

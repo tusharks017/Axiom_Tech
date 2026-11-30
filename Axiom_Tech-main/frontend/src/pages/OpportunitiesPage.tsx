@@ -96,12 +96,12 @@ export function OpportunitiesPage() {
       title="Commercial Opportunities"
       subtitle={`${total} opportunities • Active Value: ${formatCurrency(totalPipeline, true)}`}
       actions={
-        <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 text-xs font-semibold">
+        <div className="inline-flex rounded-full border border-[#E8E8E4] bg-[#F0F0EC] p-1 text-xs font-semibold">
           <button
             type="button"
             onClick={() => setView('board')}
-            className={`px-3 py-1.5 rounded-md ${
-              view === 'board' ? 'bg-pharma-600 text-white' : 'text-slate-600'
+            className={`px-3.5 py-1.5 rounded-full transition ${
+              view === 'board' ? 'bg-white text-[#141413] shadow-sm' : 'text-[#666661]'
             }`}
           >
             Pipeline Board
@@ -109,8 +109,8 @@ export function OpportunitiesPage() {
           <button
             type="button"
             onClick={() => setView('table')}
-            className={`px-3 py-1.5 rounded-md ${
-              view === 'table' ? 'bg-pharma-600 text-white' : 'text-slate-600'
+            className={`px-3.5 py-1.5 rounded-full transition ${
+              view === 'table' ? 'bg-white text-[#141413] shadow-sm' : 'text-[#666661]'
             }`}
           >
             Table View
@@ -174,12 +174,12 @@ export function OpportunitiesPage() {
               return (
                 <div
                   key={stage}
-                  className="bg-slate-100/80 rounded-xl border border-slate-200 p-3 flex flex-col gap-3 min-h-[320px]"
+                  className="bg-[#F0F0EC] rounded-2xl border border-[#E8E8E4] p-3 flex flex-col gap-3 min-h-[320px]"
                 >
-                  <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+                  <div className="flex items-center justify-between border-b border-[#E2E2DC] pb-2">
                     <div>
-                      <div className="text-xs font-bold text-slate-900">{formatLabel(stage)}</div>
-                      <div className="text-[11px] text-slate-500">
+                      <div className="text-xs font-semibold text-[#141413]">{formatLabel(stage)}</div>
+                      <div className="text-[11px] text-[#73736E]">
                         {items.length} deals • {formatCurrency(stageSum, true)}
                       </div>
                     </div>
@@ -188,31 +188,31 @@ export function OpportunitiesPage() {
                     {items.map((opp) => (
                       <div
                         key={opp.id}
-                        className="bg-white rounded-lg border border-slate-200 p-3 shadow-sm space-y-2 text-xs"
+                        className="bg-white rounded-xl border border-[#E8E8E4] p-3.5 shadow-[0_1px_2px_rgba(20,20,19,0.03)] space-y-2 text-xs"
                       >
-                        <div className="font-semibold text-slate-900 leading-snug">{opp.title}</div>
-                        <div className="text-[11px] text-slate-500 truncate">
+                        <div className="font-semibold text-[#141413] leading-snug">{opp.title}</div>
+                        <div className="text-[11px] text-[#73736E] truncate">
                           {opp.organization_name ?? opp.lead_name ?? '—'}
                         </div>
                         <div className="flex items-center justify-between pt-1">
-                          <span className="font-bold text-pharma-700">
+                          <span className="font-bold text-[#F95738] tabular-nums">
                             {formatCurrency(opp.value, true)}
                           </span>
-                          <span className="text-[11px] text-slate-500">
+                          <span className="text-[11px] text-[#73736E] tabular-nums">
                             {formatPercent(opp.probability)}
                           </span>
                         </div>
-                        <div className="flex items-center justify-between pt-1 border-t border-slate-100 text-[11px]">
+                        <div className="flex items-center justify-between pt-1.5 border-t border-[#F4F4F1] text-[11px]">
                           <Link
                             to={`/leads/${opp.lead_id}`}
-                            className="text-pharma-600 hover:underline font-medium"
+                            className="text-[#141413] hover:text-[#F95738] font-medium"
                           >
                             Lead →
                           </Link>
                           <button
                             type="button"
                             onClick={() => openEdit(opp)}
-                            className="text-slate-600 hover:text-slate-900 font-semibold"
+                            className="rounded-lg bg-[#141413] text-white px-2.5 py-1 text-[11px] font-semibold hover:bg-[#2A2A28]"
                           >
                             Update
                           </button>

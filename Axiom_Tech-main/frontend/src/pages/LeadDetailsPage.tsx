@@ -342,7 +342,7 @@ export function LeadDetailsPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             to="/leads"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8E8E4] bg-white px-3.5 py-2 text-xs font-semibold text-[#141413] hover:bg-[#F4F4F1] transition"
           >
             <ArrowLeftIcon className="w-3.5 h-3.5" />
             Back to Leads
@@ -351,9 +351,9 @@ export function LeadDetailsPage() {
             type="button"
             onClick={runFullAiIntelligence}
             disabled={aiLoading}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-pharma-600 hover:bg-pharma-700 px-3.5 py-2 text-xs font-semibold text-white shadow-sm disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#141413] hover:bg-[#2A2A28] px-4 py-2 text-xs font-semibold text-white shadow-sm disabled:opacity-50 transition"
           >
-            <SparklesIcon className={`w-4 h-4 ${aiLoading ? 'animate-spin' : ''}`} />
+            <SparklesIcon className={`w-4 h-4 text-[#F95738] ${aiLoading ? 'animate-spin' : ''}`} />
             {aiLoading ? 'Running AI Models…' : 'Run Full AI Analysis'}
           </button>
         </div>
@@ -553,6 +553,7 @@ export function LeadDetailsPage() {
 
           {/* Section 6: Next Best Action */}
           <Card
+            variant="ai"
             title="Next Best Action"
             subtitle="AI-recommended commercial engagement step"
             action={
@@ -790,11 +791,20 @@ export function LeadDetailsPage() {
                 <div className="h-48">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={breakdownChartData}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                      <XAxis dataKey="metric" tick={{ fontSize: 10 }} />
-                      <YAxis domain={[0, 100]} tick={{ fontSize: 10 }} />
-                      <Tooltip formatter={(v: number) => `${v}%`} />
-                      <Bar dataKey="score" name="Match %" fill="#2563eb" radius={[4, 4, 0, 0]} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#EAEAE6" />
+                      <XAxis dataKey="metric" tick={{ fontSize: 10, fill: '#73736E' }} />
+                      <YAxis domain={[0, 100]} tick={{ fontSize: 10, fill: '#73736E' }} />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: '#141413',
+                          border: 'none',
+                          borderRadius: '12px',
+                          color: '#FFFFFF',
+                          fontSize: '12px',
+                        }}
+                        formatter={(v: number) => `${v}%`}
+                      />
+                      <Bar dataKey="score" name="Match %" fill="#F95738" radius={[6, 6, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -879,6 +889,7 @@ export function LeadDetailsPage() {
           </Card>
 
           <Card
+            variant="ai"
             title="AI Sales Copilot"
             subtitle={`Lead-scoped GenAI assistant for ${leadFullName}`}
           >

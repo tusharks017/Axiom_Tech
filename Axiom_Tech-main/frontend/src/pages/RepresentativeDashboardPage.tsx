@@ -115,50 +115,50 @@ export function RepresentativeDashboardPage() {
             {/* Workload & Performance Strip */}
             {workload && (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-                  <div className="text-xs font-medium text-slate-500">Active Lead Workload</div>
-                  <div className="text-2xl font-bold text-slate-900 mt-1">
+                <div className="bg-white rounded-2xl border border-[#E8E8E4] p-5 shadow-[0_1px_2px_rgba(20,20,19,0.03)]">
+                  <div className="text-xs font-medium text-[#73736E]">Active Lead Workload</div>
+                  <div className="text-3xl font-semibold text-[#141413] mt-1.5 tabular-nums">
                     {workload.active_leads} / {workload.max_active_leads}
                   </div>
-                  <div className="mt-2 h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                  <div className="mt-2.5 h-2 w-full rounded-full bg-[#F0F0EC] overflow-hidden">
                     <div
                       className={`h-full rounded-full ${
-                        workload.utilization_percent >= 85 ? 'bg-rose-500' : 'bg-pharma-600'
+                        workload.utilization_percent >= 85 ? 'bg-rose-500' : 'bg-[#F95738]'
                       }`}
                       style={{ width: `${Math.min(100, workload.utilization_percent)}%` }}
                     />
                   </div>
-                  <div className="text-[11px] text-slate-500 mt-1">
+                  <div className="text-[11px] text-[#73736E] mt-1.5">
                     {workload.utilization_percent.toFixed(0)}% capacity • {workload.remaining_capacity} slots open
                   </div>
                 </div>
 
-                <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-                  <div className="text-xs font-medium text-slate-500">YTD Closed Revenue</div>
-                  <div className="text-2xl font-bold text-slate-900 mt-1">
+                <div className="bg-white rounded-2xl border border-[#E8E8E4] p-5 shadow-[0_1px_2px_rgba(20,20,19,0.03)]">
+                  <div className="text-xs font-medium text-[#73736E]">YTD Closed Revenue</div>
+                  <div className="text-3xl font-semibold text-[#141413] mt-1.5 tabular-nums">
                     {formatCurrency(selectedRep?.ytd_revenue, true)}
                   </div>
-                  <div className="text-xs text-slate-500 mt-1">
+                  <div className="text-xs text-[#73736E] mt-2">
                     {selectedRep?.total_deals_closed ?? 0} deals closed
                   </div>
                 </div>
 
-                <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-                  <div className="text-xs font-medium text-slate-500">Avg Conversion Rate</div>
-                  <div className="text-2xl font-bold text-slate-900 mt-1">
+                <div className="bg-white rounded-2xl border border-[#E8E8E4] p-5 shadow-[0_1px_2px_rgba(20,20,19,0.03)]">
+                  <div className="text-xs font-medium text-[#73736E]">Avg Conversion Rate</div>
+                  <div className="text-3xl font-semibold text-[#141413] mt-1.5 tabular-nums">
                     {formatPercent(selectedRep?.avg_conversion_rate)}
                   </div>
-                  <div className="text-xs text-slate-500 mt-1">
+                  <div className="text-xs text-[#73736E] mt-2">
                     Avg Deal: {formatCurrency(selectedRep?.avg_deal_size, true)}
                   </div>
                 </div>
 
-                <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-                  <div className="text-xs font-medium text-slate-500">Territory &amp; Status</div>
-                  <div className="text-lg font-bold text-slate-900 mt-1 truncate">
+                <div className="bg-white rounded-2xl border border-[#E8E8E4] p-5 shadow-[0_1px_2px_rgba(20,20,19,0.03)]">
+                  <div className="text-xs font-medium text-[#73736E]">Territory &amp; Status</div>
+                  <div className="text-xl font-semibold text-[#141413] mt-1.5 truncate">
                     {selectedRep?.territory?.name ?? 'Global'}
                   </div>
-                  <div className="text-xs mt-1">
+                  <div className="text-xs mt-2">
                     <span
                       className={`inline-flex items-center gap-1.5 font-semibold ${
                         workload.is_available ? 'text-emerald-600' : 'text-amber-600'

@@ -69,17 +69,19 @@ export function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-pharma-900 to-slate-900 flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
-        <div className="px-8 pt-8 pb-6 bg-slate-50 border-b border-slate-100 text-center">
-          <div className="mx-auto w-12 h-12 rounded-2xl bg-pharma-600 text-white flex items-center justify-center shadow-md mb-3">
+    <div className="min-h-screen bg-[#F7F7F5] flex items-center justify-center p-4">
+      <div className="max-w-md w-full bg-white rounded-3xl shadow-[0_8px_30px_rgba(20,20,19,0.06)] border border-[#E8E8E4] overflow-hidden">
+        <div className="px-8 pt-8 pb-6 bg-gradient-to-b from-[#FFF4F0]/70 to-white border-b border-[#F0F0EC] text-center">
+          <div className="mx-auto w-12 h-12 rounded-2xl bg-[#F95738] text-white flex items-center justify-center shadow-sm mb-3">
             <DnaIcon className="w-6 h-6" />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">PharmaLead AI</h1>
-          <p className="text-xs text-slate-500 mt-1">
+          <h1 className="text-2xl font-bold text-[#141413] tracking-tight">
+            PHARMALEAD<span className="text-[#F95738]">.</span>
+          </h1>
+          <p className="text-xs text-[#73736E] mt-1">
             Life Sciences Lead Intelligence &amp; Sales Automation
           </p>
-          <div className="mt-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium bg-white border border-slate-200 text-slate-600">
+          <div className="mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium bg-white border border-[#E8E8E4] text-[#52524E]">
             <span
               className={`h-2 w-2 rounded-full ${
                 health ? 'bg-emerald-500' : healthError ? 'bg-rose-500' : 'bg-amber-400'
@@ -172,7 +174,7 @@ export function LoginPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full rounded-lg bg-pharma-600 hover:bg-pharma-700 text-white font-semibold py-2.5 text-sm shadow-sm transition disabled:opacity-50"
+              className="w-full rounded-xl bg-[#141413] hover:bg-[#2A2A28] text-white font-semibold py-2.5 text-sm shadow-sm transition disabled:opacity-50"
             >
               {submitting
                 ? 'Authenticating…'

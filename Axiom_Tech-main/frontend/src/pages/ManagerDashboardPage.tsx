@@ -10,7 +10,7 @@ import {
   StalledOpportunitiesCard,
   TerritoryPerformanceChart,
 } from '../components/charts/AnalyticsCharts'
-import { RefreshIcon } from '../components/Icons'
+import { RefreshIcon, SparklesIcon } from '../components/Icons'
 import { AppLayout } from '../components/layout/AppLayout'
 import { PriorityBadge, StatusBadge } from '../components/ui/Badge'
 import { Card } from '../components/ui/Card'
@@ -84,14 +84,16 @@ export function ManagerDashboardPage() {
           <SkeletonGrid count={4} />
         ) : overview ? (
           <>
-            {/* KPI Strip */}
+            {/* KPI Strip (MOVEXA clean metric cards) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-                <div className="text-xs font-medium text-slate-500">Total Leads</div>
-                <div className="text-2xl font-bold text-slate-900 mt-1">{overview.total_leads}</div>
-                <div className="text-xs text-slate-500 mt-1">
+              <div className="bg-white rounded-2xl border border-[#E8E8E4] p-5 shadow-[0_1px_2px_rgba(20,20,19,0.03)]">
+                <div className="text-xs font-medium text-[#73736E]">Total Leads</div>
+                <div className="text-3xl font-semibold text-[#141413] mt-1.5 tabular-nums">
+                  {overview.total_leads}
+                </div>
+                <div className="text-xs text-[#73736E] mt-2">
                   Avg AI Score:{' '}
-                  <span className="font-semibold text-pharma-700">
+                  <span className="font-semibold text-[#F95738]">
                     {overview.avg_ai_qualification_score !== null
                       ? `${overview.avg_ai_qualification_score.toFixed(1)} / 100`
                       : 'Pending'}
@@ -99,24 +101,24 @@ export function ManagerDashboardPage() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-                <div className="text-xs font-medium text-slate-500">Active Pipeline Value</div>
-                <div className="text-2xl font-bold text-slate-900 mt-1">
+              <div className="bg-white rounded-2xl border border-[#E8E8E4] p-5 shadow-[0_1px_2px_rgba(20,20,19,0.03)]">
+                <div className="text-xs font-medium text-[#73736E]">Active Pipeline Value</div>
+                <div className="text-3xl font-semibold text-[#141413] mt-1.5 tabular-nums">
                   {formatCurrency(overview.total_pipeline_value, true)}
                 </div>
-                <div className="text-xs text-emerald-600 font-medium mt-1">
-                  Won: {formatCurrency(overview.won_pipeline_value, true)}
+                <div className="text-xs text-emerald-600 font-medium mt-2">
+                  ↗ Won: {formatCurrency(overview.won_pipeline_value, true)}
                 </div>
               </div>
 
-              <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-                <div className="text-xs font-medium text-slate-500">Lead Conversion Rate</div>
-                <div className="text-2xl font-bold text-slate-900 mt-1">
+              <div className="bg-white rounded-2xl border border-[#E8E8E4] p-5 shadow-[0_1px_2px_rgba(20,20,19,0.03)]">
+                <div className="text-xs font-medium text-[#73736E]">Lead Conversion Rate</div>
+                <div className="text-3xl font-semibold text-[#141413] mt-1.5 tabular-nums">
                   {formatPercent(overview.lead_conversion_rate)}
                 </div>
-                <div className="text-xs text-slate-500 mt-1">
-                  Avg AI Conv Prob:{' '}
-                  <span className="font-semibold text-slate-700">
+                <div className="text-xs text-[#73736E] mt-2">
+                  Avg AI Prob:{' '}
+                  <span className="font-semibold text-[#141413]">
                     {overview.avg_ai_conversion_probability !== null
                       ? formatPercent(overview.avg_ai_conversion_probability)
                       : 'Pending'}
@@ -124,16 +126,54 @@ export function ManagerDashboardPage() {
                 </div>
               </div>
 
-              <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-                <div className="text-xs font-medium text-slate-500">Field Team Capacity</div>
-                <div className="text-2xl font-bold text-slate-900 mt-1">
+              <div className="bg-white rounded-2xl border border-[#E8E8E4] p-5 shadow-[0_1px_2px_rgba(20,20,19,0.03)]">
+                <div className="text-xs font-medium text-[#73736E]">Field Team Capacity</div>
+                <div className="text-3xl font-semibold text-[#141413] mt-1.5 tabular-nums">
                   {overview.available_representatives} / {overview.total_representatives}
                 </div>
-                <div className="text-xs text-slate-500 mt-1">
+                <div className="text-xs text-[#73736E] mt-2">
                   Available Reps • {overview.total_opportunities} Opportunities
                 </div>
               </div>
             </div>
+
+            {/* Warm Peach AI Insights Banner (MOVEXA style) */}
+            <Card
+              variant="ai"
+              title={
+                <span className="flex items-center gap-2">
+                  <SparklesIcon className="w-4 h-4 text-[#F95738]" />
+                  AI Commercial Insights
+                </span>
+              }
+              subtitle="Live executive highlights derived from PostgreSQL & ML scoring"
+              action={
+                <Link
+                  to="/copilot"
+                  className="rounded-xl bg-[#141413] hover:bg-[#2A2A28] text-white px-3.5 py-2 text-xs font-semibold transition"
+                >
+                  Ask AI about these numbers
+                </Link>
+              }
+            >
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                <div className="rounded-xl bg-white/80 border border-[#FBD9CD] p-3.5 text-[#141413]">
+                  <span className="font-semibold text-[#F95738]">Pipeline Health:</span>{' '}
+                  {stalledOpps.length} open opportunities have been idle for &gt;14 days and need
+                  manager review.
+                </div>
+                <div className="rounded-xl bg-white/80 border border-[#FBD9CD] p-3.5 text-[#141413]">
+                  <span className="font-semibold text-[#F95738]">AI Qualification:</span>{' '}
+                  {leads.filter((l) => (l.ai_qualification_score ?? 0) >= 70).length} high-intent
+                  leads scored ≥70/100 across {overview.total_organizations} accounts.
+                </div>
+                <div className="rounded-xl bg-white/80 border border-[#FBD9CD] p-3.5 text-[#141413]">
+                  <span className="font-semibold text-[#F95738]">Team Routing:</span>{' '}
+                  {overview.available_representatives} of {overview.total_representatives} field
+                  reps are currently available for AI territory assignment.
+                </div>
+              </div>
+            </Card>
 
             {/* Primary Charts Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
