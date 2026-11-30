@@ -1,73 +1,148 @@
-import { useEffect, useState } from 'react'
-import axios from 'axios'
+import React from 'react'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { LoadingSpinner } from './components/ui/StateViews'
+import { AuthProvider, useAuth } from './context/AuthContext'
+import { AnalyticsPage } from './pages/AnalyticsPage'
+import { CopilotPage } from './pages/CopilotPage'
+import { LeadDetailsPage } from './pages/LeadDetailsPage'
+import { LeadListPage } from './pages/LeadListPage'
+import { LoginPage } from './pages/LoginPage'
+import { ManagerDashboardPage } from './pages/ManagerDashboardPage'
+import { OpportunitiesPage } from './pages/OpportunitiesPage'
+import { RepresentativeDashboardPage } from './pages/RepresentativeDashboardPage'
+import { RepresentativesPage } from './pages/RepresentativesPage'
+import type { UserRole } from './types/api'
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? '/api'
+function ProtectedRoute({
+  children,
+  allowedRoles,
+}: {
+  children: React.ReactNode
+  allowedRoles?: UserRole[]
+}) {
+  const { isAuthenticated, isLoading, user } = useAuth()
 
-interface HealthStatus {
-  status: string
-  service: string
-  version: string
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <LoadingSpinner label="Restoring session…" />
+      </div>
+    )
+  }
+
+  if (!isAuthenticated || !user) {
+    return <Navigate to="/login" replace />
+  }
+
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    return (
+      <Navigate
+        to={user.role === 'representative' ? '/rep-dashboard' : '/dashboard'}
+        replace
+      />
+    )
+  }
+
+  return <>{children}</>
 }
 
-function App() {
-  const [health, setHealth] = useState<HealthStatus | null>(null)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    axios
-      .get<HealthStatus>(`${API_BASE}/health`)
-      .then((res) => setHealth(res.data))
-      .catch(() => setError('Could not reach the backend API.'))
-  }, [])
-
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-pharma-50 to-pharma-100">
-      <div className="max-w-lg w-full mx-4">
-        <div className="bg-white rounded-2xl shadow-xl p-8 text-center space-y-6">
-          {/* Logo / Title */}
-          <div>
-            <h1 className="text-4xl font-bold text-pharma-700">
-              🧬 PharmaLead AI
-            </h1>
-            <p className="mt-2 text-gray-500">
-              AI-powered lead management for Life Sciences &amp; Pharma
-            </p>
-          </div>
-
-          {/* Health status card */}
-          <div className="rounded-xl border p-5">
-            {health ? (
-              <div className="space-y-2">
-                <span className="inline-flex items-center gap-2 text-green-600 font-semibold text-lg">
-                  <span className="relative flex h-3 w-3">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500" />
-                  </span>
-                  System Online
-                </span>
-                <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm text-gray-600 mt-3">
-                  <dt className="text-right font-medium">Service</dt>
-                  <dd className="text-left">{health.service}</dd>
-                  <dt className="text-right font-medium">Status</dt>
-                  <dd className="text-left capitalize">{health.status}</dd>
-                  <dt className="text-right font-medium">Version</dt>
-                  <dd className="text-left">{health.version}</dd>
-                </dl>
-              </div>
-            ) : error ? (
-              <div className="text-red-500 font-medium">{error}</div>
-            ) : (
-              <div className="text-gray-400">Connecting to backend…</div>
-            )}
-          </div>
-
-          {/* Footer */}
-          <p className="text-xs text-gray-400">
-            Phase 1 — Project Foundation
-          </p>
-        </div>
+function RoleHomeRedirect() {
+  const { isAuthenticated, isLoading, user } = useAuth()
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <LoadingSpinner label="Loading PharmaLead AI…" />
       </div>
-    </div>
+    )
+  }
+  if (!isAuthenticated || !user) {
+    return <Navigate to="/login" replace />
+  }
+  return (
+    <Navigate
+      to={user.role === 'representative' ? '/rep-dashboard' : '/dashboard'}
+      replace
+    />
+  )
+}
+
+export function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/" element={<RoleHomeRedirect />} />
+
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute allowedRoles={['admin', 'manager']}>
+                <ManagerDashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/rep-dashboard"
+            element={
+              <ProtectedRoute>
+                <RepresentativeDashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/leads"
+            element={
+              <ProtectedRoute>
+                <LeadListPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/leads/:id"
+            element={
+              <ProtectedRoute>
+                <LeadDetailsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/opportunities"
+            element={
+              <ProtectedRoute>
+                <OpportunitiesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/representatives"
+            element={
+              <ProtectedRoute allowedRoles={['admin', 'manager']}>
+                <RepresentativesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/analytics"
+            element={
+              <ProtectedRoute allowedRoles={['admin', 'manager']}>
+                <AnalyticsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/copilot"
+            element={
+              <ProtectedRoute>
+                <CopilotPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route path="*" element={<RoleHomeRedirect />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }
 
