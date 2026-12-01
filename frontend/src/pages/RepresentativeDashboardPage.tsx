@@ -33,7 +33,9 @@ export function RepresentativeDashboardPage() {
     try {
       const res = await representativeService.listRepresentatives({ page: 1, page_size: 50 })
       setReps(res.items)
-      const matched = res.items.find((r) => r.user_id === user?.id) ?? res.items[0]
+       const matched =
+         res.items.find((r) => r.user_id === user?.id) ??
+         (user?.role === 'manager' || user?.role === 'admin' ? res.items[0] : undefined)
       if (matched) {
         setSelectedRepId(matched.id)
       } else {
@@ -43,7 +45,7 @@ export function RepresentativeDashboardPage() {
       setError(extractApiError(err).message)
       setLoading(false)
     }
-  }, [user?.id])
+  }, [user?.id, user?.role])
 
   useEffect(() => {
     loadReps()

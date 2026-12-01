@@ -8,8 +8,9 @@ from datetime import datetime, timezone
 from sqlalchemy import or_
 from sqlalchemy.orm import Session, joinedload, selectinload
 
-from app.core.exceptions import NotFoundError
-from app.models.enums import LeadPriority, LeadSource, LeadStatus
+from app.core.exceptions import ConflictError, NotFoundError
+from app.models.assignment import Assignment
+from app.models.enums import AssignmentMethod, LeadPriority, LeadSource, LeadStatus
 from app.models.lead import Lead
 from app.models.organization import Organization
 from app.models.product import Product
@@ -106,12 +107,37 @@ def _load_lead_detail_or_404(db: Session, lead_id: uuid.UUID) -> Lead:
     return lead
 
 
-def create_lead(db: Session, payload: LeadCreate) -> LeadDetail:
+def create_lead(
+    db: Session,
+    payload: LeadCreate,
+    *,
+    assigned_representative_id: uuid.UUID | None = None,
+    assigned_by_id: uuid.UUID | None = None,
+) -> LeadDetail:
     """Create a new lead record without fabricating AI/ML outputs."""
     if payload.organization_id is not None:
         get_or_404(db, Organization, payload.organization_id, "Organization")
 
     products = _resolve_products(db, payload.product_ids)
+
+    representative = None
+    if assigned_representative_id is not None:
+        representative = get_or_404(
+            db, Representative, assigned_representative_id, "Representative"
+        )
+        if representative.current_active_leads >= representative.max_active_leads:
+            active_count = (
+                db.query(Assignment)
+                .filter(
+                    Assignment.representative_id == representative.id,
+                    Assignment.is_active.is_(True),
+                )
+                .count()
+            )
+            if active_count < representative.current_active_leads:
+                representative.current_active_leads = active_count
+            if representative.current_active_leads >= representative.max_active_leads:
+                raise ConflictError("Cannot create a lead because your workload is at capacity.")
 
     data = payload.model_dump(exclude={"product_ids"})
     if payload.consent_marketing or payload.consent_data_processing:
@@ -119,8 +145,24 @@ def create_lead(db: Session, payload: LeadCreate) -> LeadDetail:
 
     lead = Lead(**data)
     lead.products = products
+    if representative is not None:
+        lead.assigned_representative_id = representative.id
+        lead.status = LeadStatus.ASSIGNED
     db.add(lead)
     db.flush()
+
+    if representative is not None:
+        assignment = Assignment(
+            lead_id=lead.id,
+            representative_id=representative.id,
+            assigned_by_id=assigned_by_id,
+            method=AssignmentMethod.MANUAL,
+            reason="Lead created by the representative",
+            is_active=True,
+        )
+        db.add(assignment)
+        representative.current_active_leads += 1
+        db.flush()
 
     record_audit_log(
         db,

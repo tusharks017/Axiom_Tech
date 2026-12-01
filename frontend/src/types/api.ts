@@ -118,6 +118,7 @@ export interface RegisterRequest {
   email: string
   full_name: string
   password: string
+  role: UserRole
 }
 
 export interface TokenResponse {

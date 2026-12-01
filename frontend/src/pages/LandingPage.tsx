@@ -26,6 +26,7 @@ export function LandingPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [fullName, setFullName] = useState('')
+  const [registrationRole, setRegistrationRole] = useState<UserRole>('representative')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [health, setHealth] = useState<HealthStatus | null>(null)
@@ -62,7 +63,7 @@ export function LandingPage() {
         const loggedUser = await login({ email, password })
         redirectForRole(loggedUser.role)
       } else {
-        const regUser = await register({ email, password, full_name: fullName })
+        const regUser = await register({ email, password, full_name: fullName, role: registrationRole })
         redirectForRole(regUser.role)
       }
     } catch (err) {
@@ -262,7 +263,7 @@ export function LandingPage() {
                     mode === 'register' ? 'bg-white text-[#141413] shadow-sm' : 'text-[#666661]'
                   }`}
                 >
-                  Register Rep
+                  Register
                 </button>
               </div>
 
@@ -270,18 +271,37 @@ export function LandingPage() {
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 {mode === 'register' && (
-                  <div>
-                    <label className="block text-xs font-semibold text-[#141413] mb-1">
-                      Full Name
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      placeholder="Dr. Alex Rivera"
-                      className="w-full rounded-xl border border-[#E8E8E4] px-3.5 py-2.5 text-sm focus:border-[#F95738] focus:outline-none"
-                    />
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-[#141413] mb-1">
+                        Account Type
+                      </label>
+                      <select
+                        value={registrationRole}
+                        onChange={(e) => setRegistrationRole(e.target.value as UserRole)}
+                        className="w-full rounded-xl border border-[#E8E8E4] px-3.5 py-2.5 text-sm focus:border-[#F95738] focus:outline-none"
+                      >
+                        <option value="representative">User / Representative</option>
+                        <option value="manager" disabled>Manager (admin approval required)</option>
+                        <option value="admin" disabled>Admin (admin approval required)</option>
+                      </select>
+                      <p className="mt-1 text-[11px] text-[#73736E]">
+                        Manager and admin access is granted by an existing administrator.
+                      </p>
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-[#141413] mb-1">
+                        Full Name
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                        placeholder="Dr. Alex Rivera"
+                        className="w-full rounded-xl border border-[#E8E8E4] px-3.5 py-2.5 text-sm focus:border-[#F95738] focus:outline-none"
+                      />
+                    </div>
                   </div>
                 )}
 

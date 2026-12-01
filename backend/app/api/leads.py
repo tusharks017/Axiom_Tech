@@ -72,7 +72,21 @@ def create_lead(
     db: Session = Depends(get_db),
     current_user: User | None = Depends(get_optional_current_user),
 ) -> LeadDetail:
-    created = lead_service.create_lead(db, payload)
+    creator_rep_id = None
+    if current_user is not None and current_user.role == UserRole.REPRESENTATIVE:
+        creator_rep_id = _get_rep_id_for_user(db, current_user)
+        if creator_rep_id is None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Your account does not have a representative profile yet.",
+            )
+
+    created = lead_service.create_lead(
+        db,
+        payload,
+        assigned_representative_id=creator_rep_id,
+        assigned_by_id=current_user.id if current_user is not None else None,
+    )
     if run_pipeline:
         result = lead_pipeline_service.run_lead_pipeline(
             db, created.id, current_user=current_user
