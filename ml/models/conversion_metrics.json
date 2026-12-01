@@ -38,48 +38,48 @@
       "actual_positive_rate": 0.3274
     },
     "xgboost_calibrated": {
-      "roc_auc": 0.9455,
-      "pr_auc": 0.9072,
-      "brier_score": 0.084,
-      "log_loss": 0.2732,
-      "precision": 0.8519,
-      "recall": 0.7731,
-      "f1": 0.8106,
+      "roc_auc": 0.9459,
+      "pr_auc": 0.9068,
+      "brier_score": 0.0843,
+      "log_loss": 0.2749,
+      "precision": 0.8438,
+      "recall": 0.7941,
+      "f1": 0.8182,
       "confusion_matrix": [
         [
-          457,
-          32
+          454,
+          35
         ],
         [
-          54,
-          184
+          49,
+          189
         ]
       ],
-      "mean_predicted_prob": 0.3263,
+      "mean_predicted_prob": 0.3267,
       "actual_positive_rate": 0.3274
     }
   },
   "test_results": {
-    "roc_auc": 0.9334,
-    "pr_auc": 0.9007,
-    "brier_score": 0.0884,
-    "log_loss": 0.2947,
-    "precision": 0.851,
-    "recall": 0.7468,
-    "f1": 0.7955,
+    "roc_auc": 0.9336,
+    "pr_auc": 0.9,
+    "brier_score": 0.0893,
+    "log_loss": 0.2955,
+    "precision": 0.8211,
+    "recall": 0.7553,
+    "f1": 0.7868,
     "confusion_matrix": [
       [
-        460,
-        31
+        452,
+        39
       ],
       [
-        60,
-        177
+        58,
+        179
       ]
     ],
-    "mean_predicted_prob": 0.3181,
+    "mean_predicted_prob": 0.3201,
     "actual_positive_rate": 0.3255
   },
-  "artifact_path": "/app/ml/models/conversion_model.joblib",
-  "trained_at": "2026-12-01T01:15:02.703665+00:00"
+  "artifact_path": "ml\\models\\conversion_model.joblib",
+  "trained_at": "2026-12-01T05:21:36.512748+00:00"
 }

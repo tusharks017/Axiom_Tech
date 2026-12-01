@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { DnaIcon } from '../components/Icons'
 import { ErrorBanner } from '../components/ui/StateViews'
@@ -26,15 +26,15 @@ export function LoginPage() {
   const [health, setHealth] = useState<HealthStatus | null>(null)
   const [healthError, setHealthError] = useState(false)
 
-  const redirectForRole = (role: UserRole) => {
+  const redirectForRole = useCallback((role: UserRole) => {
     navigate(role === 'representative' ? '/rep-dashboard' : '/dashboard', { replace: true })
-  }
+  }, [navigate])
 
   useEffect(() => {
     if (isAuthenticated && user) {
       redirectForRole(user.role)
     }
-  }, [isAuthenticated, user])
+  }, [isAuthenticated, user, redirectForRole])
 
   useEffect(() => {
     authService

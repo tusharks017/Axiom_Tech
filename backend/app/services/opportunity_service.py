@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from app.core.exceptions import ConflictError, NotFoundError
 from app.models.enums import LeadStatus, OpportunityStage
+from app.models.assignment import Assignment
 from app.models.lead import Lead
 from app.models.opportunity import Opportunity
 from app.models.representative import Representative
@@ -32,6 +33,83 @@ _OPP_SORT_COLUMNS = {
 }
 
 _CLOSED_STAGES = {OpportunityStage.CLOSED_WON, OpportunityStage.CLOSED_LOST}
+
+
+def _sync_representative_deal_state(
+    db: Session,
+    opp: Opportunity,
+    *,
+    old_stage: OpportunityStage,
+    old_value: float | None,
+) -> None:
+    """Keep workload and closed-deal counters in sync with an opportunity transition.
+
+    ``current_active_leads`` is a cached value used by the assignment engine, so a
+    terminal opportunity must release its active assignment exactly once.  The
+    assignment is retained as history and can be reactivated if the opportunity is
+    reopened while the lead still belongs to the same representative.
+    """
+    rep = (
+        db.query(Representative)
+        .filter(Representative.id == opp.representative_id)
+        .with_for_update(of=Representative)
+        .first()
+    )
+    if rep is None:
+        return
+
+    was_closed = old_stage in _CLOSED_STAGES
+    is_closed = opp.stage in _CLOSED_STAGES
+    was_won = old_stage == OpportunityStage.CLOSED_WON
+    is_won = opp.stage == OpportunityStage.CLOSED_WON
+
+    if not was_closed and is_closed:
+        assignment = (
+            db.query(Assignment)
+            .filter(
+                Assignment.lead_id == opp.lead_id,
+                Assignment.representative_id == rep.id,
+                Assignment.is_active.is_(True),
+            )
+            .with_for_update()
+            .first()
+        )
+        if assignment is not None:
+            assignment.is_active = False
+            assignment.unassigned_at = datetime.now(timezone.utc)
+            rep.current_active_leads = max(rep.current_active_leads - 1, 0)
+
+    elif was_closed and not is_closed:
+        # Only restore the assignment when this opportunity still owns the
+        # representative relationship; a later reassignment must not be undone.
+        if opp.lead.assigned_representative_id == rep.id:
+            assignment = (
+                db.query(Assignment)
+                .filter(
+                    Assignment.lead_id == opp.lead_id,
+                    Assignment.representative_id == rep.id,
+                    Assignment.is_active.is_(False),
+                )
+                .order_by(Assignment.created_at.desc())
+                .with_for_update()
+                .first()
+            )
+            if assignment is not None:
+                assignment.is_active = True
+                assignment.unassigned_at = None
+                rep.current_active_leads += 1
+
+    if was_won != is_won:
+        rep.total_deals_closed = max(rep.total_deals_closed + (1 if is_won else -1), 0)
+        rep.ytd_revenue = max(
+            rep.ytd_revenue + ((opp.value or 0.0) if is_won else -(old_value or 0.0)),
+            0.0,
+        )
+    elif was_won and is_won and opp.value != old_value:
+        rep.ytd_revenue = max(
+            rep.ytd_revenue + ((opp.value or 0.0) - (old_value or 0.0)),
+            0.0,
+        )
 
 
 def _to_opportunity_detail(opp: Opportunity) -> OpportunityDetail:
@@ -98,6 +176,12 @@ def create_opportunity(
         lead.assigned_representative_id = rep.id
 
     db.flush()
+    _sync_representative_deal_state(
+        db,
+        opp,
+        old_stage=OpportunityStage.QUALIFICATION,
+        old_value=None,
+    )
     record_audit_log(
         db,
         action="opportunity.created",
@@ -127,6 +211,8 @@ def update_opportunity(
         "value": opp.value,
         "probability": opp.probability,
     }
+    old_stage = opp.stage
+    old_value = opp.value
 
     update_data = payload.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -139,6 +225,15 @@ def update_opportunity(
             opp.actual_close_date = datetime.now(timezone.utc).date()
     elif "stage" in update_data:
         opp.closed_at = None
+        if "actual_close_date" not in update_data:
+            opp.actual_close_date = None
+
+    _sync_representative_deal_state(
+        db,
+        opp,
+        old_stage=old_stage,
+        old_value=old_value,
+    )
 
     record_audit_log(
         db,

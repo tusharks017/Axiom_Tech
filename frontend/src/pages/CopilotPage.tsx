@@ -35,7 +35,7 @@ export function CopilotPage() {
     } finally {
       setLoading(false)
     }
-  }, [search])
+  }, [search, selectedLead])
 
   useEffect(() => {
     loadLeads()

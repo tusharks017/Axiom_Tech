@@ -48,6 +48,29 @@ _SCORE_WEIGHTS = {
 ASSIGNMENT_WEIGHTS = _SCORE_WEIGHTS
 
 
+def _refresh_stale_capacity_counter(db: Session, rep: Representative) -> None:
+    """Correct a cached full-capacity counter from assignment history.
+
+    Older data can retain a representative's previous counter after a deal is
+    closed.  A representative reported at capacity is only truly full when the
+    active assignment rows confirm it.  We intentionally leave non-full counters
+    alone because seeded/legacy data may include baseline workload not represented
+    in assignment history.
+    """
+    if rep.current_active_leads < rep.max_active_leads:
+        return
+    active_count = (
+        db.query(Assignment)
+        .filter(
+            Assignment.representative_id == rep.id,
+            Assignment.is_active.is_(True),
+        )
+        .count()
+    )
+    if active_count < rep.current_active_leads:
+        rep.current_active_leads = active_count
+
+
 @dataclass(frozen=True)
 class _ScoredRepresentative:
     representative: Representative
@@ -274,7 +297,7 @@ def _score_representative(
 
 
 def _load_representatives(db: Session) -> list[Representative]:
-    return (
+    representatives = (
         db.query(Representative)
         .join(Representative.user)
         .options(
@@ -283,6 +306,9 @@ def _load_representatives(db: Session) -> list[Representative]:
         )
         .all()
     )
+    for rep in representatives:
+        _refresh_stale_capacity_counter(db, rep)
+    return representatives
 
 
 def _availability_reason(rep: Representative, today: date) -> str | None:
@@ -385,6 +411,7 @@ def _representative_or_404(
     )
     if rep is None:
         raise NotFoundError("Representative", representative_id)
+    _refresh_stale_capacity_counter(db, rep)
     return rep
 
 
@@ -472,8 +499,10 @@ def assign_representative(
             .with_for_update(of=Representative)
             .first()
         )
-        if old_rep is not None and old_rep.current_active_leads > 0:
-            old_rep.current_active_leads -= 1
+        if old_rep is not None:
+            _refresh_stale_capacity_counter(db, old_rep)
+            if old_rep.current_active_leads > 0:
+                old_rep.current_active_leads -= 1
 
     lead.assigned_representative_id = rep.id
     if lead.status in {
@@ -583,6 +612,7 @@ def get_representative_workload(
     )
     if rep is None:
         raise NotFoundError("Representative", representative_id)
+    _refresh_stale_capacity_counter(db, rep)
 
     capacity = max(rep.max_active_leads, 1)
     utilization = min(rep.current_active_leads / capacity, 1.0)

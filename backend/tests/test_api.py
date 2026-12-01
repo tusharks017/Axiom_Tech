@@ -9,6 +9,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.models import (
+    Assignment,
+    Lead,
     Opportunity,
     Organization,
     Product,
@@ -17,6 +19,7 @@ from app.models import (
     User,
 )
 from app.models.enums import (
+    AssignmentMethod,
     OpportunityStage,
     OrganizationType,
     UserRole,
@@ -236,6 +239,84 @@ def test_interactions_representatives_opportunities_and_analytics(
     assert analytics["total_pipeline_value"] == 900000.0
     assert analytics["avg_ai_qualification_score"] is None
     assert analytics["avg_ai_conversion_probability"] is None
+
+
+def test_closing_opportunity_releases_workload_and_updates_deal_metrics(
+    client: TestClient, db_session: Session
+) -> None:
+    refs = _seed_reference_entities(db_session)
+    refs["rep"].current_active_leads = 1
+
+    lead_resp = client.post(
+        "/api/leads",
+        json={
+            "first_name": "Nikhil",
+            "last_name": "Rao",
+            "email": "nikhil.rao@apollo.example.com",
+            "country": "IN",
+            "source": "referral",
+            "estimated_value": 900000,
+        },
+    )
+    assert lead_resp.status_code == 201
+    lead_id = uuid.UUID(lead_resp.json()["id"])
+    lead = db_session.query(Lead).filter(Lead.id == lead_id).one()
+    lead.assigned_representative_id = refs["rep"].id
+    assignment = Assignment(
+        lead_id=lead_id,
+        representative_id=refs["rep"].id,
+        method=AssignmentMethod.MANUAL,
+        is_active=True,
+    )
+    db_session.add(assignment)
+    db_session.commit()
+
+    create_resp = client.post(
+        "/api/opportunities",
+        json={
+            "lead_id": str(lead_id),
+            "representative_id": str(refs["rep"].id),
+            "title": "Apollo Oncology Pilot",
+            "stage": "proposal",
+            "value": 900000,
+        },
+    )
+    assert create_resp.status_code == 201
+    opportunity_id = create_resp.json()["id"]
+
+    close_resp = client.patch(
+        f"/api/opportunities/{opportunity_id}",
+        json={"stage": "closed_won"},
+    )
+    assert close_resp.status_code == 200
+    db_session.refresh(refs["rep"])
+    db_session.refresh(assignment)
+    assert client.get(f"/api/representatives/{refs['rep'].id}/workload").json()["active_leads"] == 0
+    assert refs["rep"].total_deals_closed == 13
+    assert refs["rep"].ytd_revenue == 2700000.0
+    assert assignment.is_active is False
+
+    # Repeating the same update must not decrement or increment anything twice.
+    repeat_resp = client.patch(
+        f"/api/opportunities/{opportunity_id}",
+        json={"stage": "closed_won"},
+    )
+    assert repeat_resp.status_code == 200
+    db_session.refresh(refs["rep"])
+    assert refs["rep"].total_deals_closed == 13
+    assert refs["rep"].ytd_revenue == 2700000.0
+
+    reopen_resp = client.patch(
+        f"/api/opportunities/{opportunity_id}",
+        json={"stage": "negotiation"},
+    )
+    assert reopen_resp.status_code == 200
+    db_session.refresh(refs["rep"])
+    db_session.refresh(assignment)
+    assert client.get(f"/api/representatives/{refs['rep'].id}/workload").json()["active_leads"] == 1
+    assert refs["rep"].total_deals_closed == 12
+    assert refs["rep"].ytd_revenue == 1800000.0
+    assert assignment.is_active is True
 
 
 def test_not_found_and_validation_error_format(client: TestClient) -> None:

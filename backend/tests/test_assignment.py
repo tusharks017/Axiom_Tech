@@ -290,3 +290,23 @@ def test_no_available_representative_returns_unassigned_result(
     assert response.status_code == 200
     assert response.json()["status"] == "UNASSIGNED"
     assert db_session.query(Assignment).filter_by(lead_id=refs["lead"].id).count() == 0
+
+
+def test_stale_full_capacity_counter_does_not_block_assignment(
+    client: TestClient, db_session: Session
+) -> None:
+    refs = _seed_assignment_data(db_session)
+    refs["priya"].max_active_leads = 1
+    refs["priya"].current_active_leads = 1
+    refs["other"].is_available = False
+    db_session.commit()
+
+    response = client.post(
+        f"/api/leads/{refs['lead'].id}/assign",
+        json={"representative_id": str(refs["priya"].id)},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["representative_id"] == str(refs["priya"].id)
+    db_session.refresh(refs["priya"])
+    assert refs["priya"].current_active_leads == 1
