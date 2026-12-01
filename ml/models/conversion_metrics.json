@@ -1,0 +1,85 @@
+{
+  "selected_model": "xgboost_calibrated",
+  "temporal_split": {
+    "train_start": "2026-01-20 12:00:00+00:00",
+    "train_end": "2026-08-17 12:00:00+00:00",
+    "val_start": "2026-08-17 12:00:00+00:00",
+    "val_end": "2026-09-27 12:00:00+00:00",
+    "test_start": "2026-09-27 12:00:00+00:00",
+    "test_end": "2026-11-10 12:00:00+00:00",
+    "train_samples": 3395,
+    "val_samples": 727,
+    "test_samples": 728
+  },
+  "class_balance": {
+    "train_positive_rate": 0.3025,
+    "scale_pos_weight": 2.3057
+  },
+  "validation_results": {
+    "logistic_regression_calibrated": {
+      "roc_auc": 0.9399,
+      "pr_auc": 0.8939,
+      "brier_score": 0.0944,
+      "log_loss": 0.2971,
+      "precision": 0.7665,
+      "recall": 0.8277,
+      "f1": 0.796,
+      "confusion_matrix": [
+        [
+          429,
+          60
+        ],
+        [
+          41,
+          197
+        ]
+      ],
+      "mean_predicted_prob": 0.3605,
+      "actual_positive_rate": 0.3274
+    },
+    "xgboost_calibrated": {
+      "roc_auc": 0.9455,
+      "pr_auc": 0.9072,
+      "brier_score": 0.084,
+      "log_loss": 0.2732,
+      "precision": 0.8519,
+      "recall": 0.7731,
+      "f1": 0.8106,
+      "confusion_matrix": [
+        [
+          457,
+          32
+        ],
+        [
+          54,
+          184
+        ]
+      ],
+      "mean_predicted_prob": 0.3263,
+      "actual_positive_rate": 0.3274
+    }
+  },
+  "test_results": {
+    "roc_auc": 0.9334,
+    "pr_auc": 0.9007,
+    "brier_score": 0.0884,
+    "log_loss": 0.2947,
+    "precision": 0.851,
+    "recall": 0.7468,
+    "f1": 0.7955,
+    "confusion_matrix": [
+      [
+        460,
+        31
+      ],
+      [
+        60,
+        177
+      ]
+    ],
+    "mean_predicted_prob": 0.3181,
+    "actual_positive_rate": 0.3255
+  },
+  "artifact_path": "/app/ml/models/conversion_model.joblib",
+  "trained_at": "2026-12-01T01:15:02.703665+00:00"
+}

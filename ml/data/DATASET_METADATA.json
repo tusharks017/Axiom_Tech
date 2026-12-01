@@ -1,0 +1,19 @@
+{
+  "disclaimer": "100% SYNTHETIC DATA \u2014 Generated programmatically for PharmaLead AI development and ML experimentation. Not real pharmaceutical customer data.",
+  "generated_at": "2026-12-01T01:14:55.143458+00:00",
+  "seed": 42,
+  "counts": {
+    "territories": 10,
+    "users": 44,
+    "representatives": 40,
+    "products": 24,
+    "organizations": 360,
+    "leads": 5000,
+    "lead_products": 6505,
+    "lead_interactions": 21067,
+    "assignments": 4179,
+    "opportunities": 2450,
+    "ml_leads_features": 4850
+  },
+  "ml_conversion_rate": 0.3097
+}
